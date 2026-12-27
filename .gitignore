@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js build & static export
+.next/
+out/
+
+# Environment variables
+.env*.local
+
+# Android build outputs
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+
+# Logs & OS files
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+Microsoft/

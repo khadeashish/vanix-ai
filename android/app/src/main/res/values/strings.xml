@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">VaniX AI</string>
+    <string name="title_activity_main">VaniX AI</string>
+    <string name="package_name">com.vanix.english</string>
+    <string name="custom_url_scheme">com.vanix.english</string>
+</resources>
