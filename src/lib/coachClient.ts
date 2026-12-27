@@ -11,7 +11,15 @@ export async function runCoachAnalysis(
   level: TrackLevel
 ): Promise<CoachResponse> {
   const localAnalysis = analyzeSpokenSentence(message, nativeLang);
-  const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+  let storedKey = "";
+  try {
+    if (typeof window !== "undefined") {
+      storedKey = localStorage.getItem("vanix_gemini_api_key") || "";
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  const apiKey = storedKey.trim() || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
 
   if (apiKey) {
     try {

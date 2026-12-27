@@ -12,6 +12,8 @@ import {
   Bell,
   BellOff,
   Globe,
+  KeyRound,
+  X,
 } from "lucide-react";
 import {
   NativeLang,
@@ -38,6 +40,9 @@ export default function VaniXApp() {
   const [level, setLevel] = useState<TrackLevel>("pro");
   const [voiceSpeed, setVoiceSpeed] = useState<number>(1.0);
   const [gentleReminder, setGentleReminder] = useState<boolean>(true);
+  const [showKeyModal, setShowKeyModal] = useState<boolean>(false);
+  const [apiKeyDraft, setApiKeyDraft] = useState<string>("");
+  const [hasSavedKey, setHasSavedKey] = useState<boolean>(false);
 
   const [xp, setXp] = useState<number>(120);
   const [streak] = useState<number>(1);
@@ -53,9 +58,14 @@ export default function VaniXApp() {
     confidence: 75,
   });
 
-  // Load persisted XP/vault safely
+  // Load persisted XP/vault and optional local Gemini API key safely
   useEffect(() => {
     try {
+      const savedKey = localStorage.getItem("vanix_gemini_api_key") || "";
+      if (savedKey) {
+        setApiKeyDraft(savedKey);
+        setHasSavedKey(true);
+      }
       const raw = localStorage.getItem("vanix_ai_state_v1");
       if (!raw) return;
       const saved = JSON.parse(raw);
@@ -239,6 +249,23 @@ export default function VaniXApp() {
                 <BellOff className="h-4 w-4" />
               )}
             </button>
+
+            {/* In-App Gemini API Key Settings */}
+            <button
+              type="button"
+              onClick={() => setShowKeyModal(true)}
+              title={hasSavedKey ? "Gemini 2.5 Flash Key Active" : "Add Gemini API Key"}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-medium transition ${
+                hasSavedKey
+                  ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                  : "bg-slate-900 border-slate-800 text-slate-300 hover:border-indigo-500/50"
+              }`}
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">
+                {hasSavedKey ? "AI Live" : "API Key"}
+              </span>
+            </button>
           </div>
         </div>
 
@@ -303,6 +330,75 @@ export default function VaniXApp() {
         )}
         {activeTab === "rea" && <SupernovaREA />}
       </main>
+
+      {/* In-App Gemini API Key Modal (Stored locally on device only) */}
+      {showKeyModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-indigo-300 font-semibold">
+                <KeyRound className="h-5 w-5" />
+                Gemini API Key (Device-Only)
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowKeyModal(false)}
+                className="p-1 rounded-lg hover:bg-slate-800 text-slate-400"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Paste your Gemini API key here to unlock live <strong>Gemini 2.5 Flash</strong> bilingual coaching inside the app or Android APK. Your key stays strictly on this device (never committed to GitHub).
+            </p>
+            <input
+              type="password"
+              value={apiKeyDraft}
+              onChange={(e) => setApiKeyDraft(e.target.value)}
+              placeholder="AIza..."
+              className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+            />
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    localStorage.removeItem("vanix_gemini_api_key");
+                  } catch {
+                    // ignore
+                  }
+                  setApiKeyDraft("");
+                  setHasSavedKey(false);
+                  setShowKeyModal(false);
+                }}
+                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium"
+              >
+                Clear Key (Offline Mode)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const cleaned = apiKeyDraft.trim();
+                  try {
+                    if (cleaned) {
+                      localStorage.setItem("vanix_gemini_api_key", cleaned);
+                    } else {
+                      localStorage.removeItem("vanix_gemini_api_key");
+                    }
+                  } catch {
+                    // ignore
+                  }
+                  setHasSavedKey(Boolean(cleaned));
+                  setShowKeyModal(false);
+                }}
+                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+              >
+                Save on Device
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
